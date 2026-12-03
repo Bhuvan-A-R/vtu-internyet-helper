@@ -1,0 +1,73 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--green-d:#0c5424;--green:#249c3c;--green-l:#e7f4ea;--saffron:#e46c24;--saffron-l:#fc843c;--ink:#14201a;--muted:#5f6f66;--bg:#f6f8f5}
+  *{box-sizing:border-box}
+  body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:var(--ink);background:var(--bg);padding:12px}
+  h1{margin:4px 2px 12px;font-size:18px;color:var(--green-d)}
+  .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  h2{margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--green-d);display:flex;justify-content:space-between;align-items:center}
+  .chip{font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:#fdeee3;color:var(--saffron)}
+  .chip.on{background:var(--green-l);color:var(--green-d)}
+  label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+  .field{position:relative}
+  input[type=text],input[type=email],input[type=password],select{width:100%;padding:10px 38px 10px 11px;border:1px solid #cfd8d2;border-radius:8px;font-size:14px;background:#fff;color:var(--ink);outline:none}
+  select{padding-right:11px}
+  input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(36,156,60,.18)}
+  .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;padding:0;background:none;border:0;font-size:16px;color:var(--muted)}
+  .sw{display:flex;align-items:center;justify-content:space-between;padding:6px 0}
+  .sw span small{display:block;color:var(--muted);font-size:12px}
+  input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
+  button.btn{width:100%;padding:12px;border:0;border-radius:8px;font-size:14px;font-weight:700;margin-top:8px}
+  .primary{background:linear-gradient(135deg,var(--saffron-l),var(--saffron));color:#fff}
+  .outline{background:var(--green-l);color:var(--green-d);border:1.5px solid var(--green)}
+  .danger{background:#fdecec;color:#b3261e;border:1.5px solid #e8a6a1}
+  #msg{min-height:20px;text-align:center;font-weight:700;color:var(--green-d);font-size:13px;margin:6px 0}
+  .foot{text-align:center;font-size:12px;color:var(--muted);padding:6px 0 14px}
+</style></head>
+<body>
+  <h1>&#9881; Settings</h1>
+
+  <div class="card">
+    <h2>Login <span class="chip" id="chip">NOT SAVED</span></h2>
+    <label for="email">Email address</label>
+    <div class="field"><input id="email" type="email" autocomplete="off"></div>
+    <label for="password">Password</label>
+    <div class="field"><input id="password" type="password" autocomplete="off"><button class="eye" id="eye" type="button">&#128065;</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Website behaviour</h2>
+    <div class="sw"><span>Auto sign-in<small>Fill and submit on the sign-in page</small></span><input id="autoSignIn" type="checkbox"></div>
+    <label for="signInDelay">Countdown before signing in</label>
+    <select id="signInDelay"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select>
+    <label for="startPage">App opens on</label>
+    <select id="startPage"><option value="home">VTU Internyet home</option><option value="stipend">Stipend internships list</option></select>
+  </div>
+
+  <div class="card">
+    <h2>Excel export</h2>
+    <label for="exportPrefix">File name prefix</label>
+    <div class="field"><input id="exportPrefix" type="text" placeholder="VTU_Internships" autocomplete="off"></div>
+  </div>
+
+  <button class="btn primary" id="save">Save settings</button>
+  <div id="msg"></div>
+
+  <div class="card">
+    <h2>Data</h2>
+    <button class="btn outline" id="clearLogin" style="margin-top:0">Clear saved email &amp; password</button>
+    <button class="btn danger" id="clearSite">Sign out &amp; clear website data</button>
+  </div>
+
+  <div class="card">
+    <h2>About &amp; updates <span class="chip on" id="ver">v?</span></h2>
+    <button class="btn outline" id="checkUpdate" style="margin-top:0">Check for updates</button>
+  </div>
+
+  <button class="btn outline" id="back">&larr; Back to website</button>
+  <div class="foot">VTU Internyet Helper <span id="fver"></span><br>Made with <span style="color:#e0245e">&#10084;</span> by Bhuvan A R</div>
+
+  <script src="popup-shim.js"></script>
+  <script src="settings.js"></script>
+</body></html>

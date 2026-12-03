@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--green-d:#0c5424;--green:#249c3c;--green-l:#e7f4ea;--saffron:#e46c24;--saffron-l:#fc843c;--ink:#14201a;--muted:#5f6f66;--bg:#f6f8f5}
+  *{box-sizing:border-box}
+  body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;width:100%;margin:0;color:var(--ink);background:var(--bg)}
+  .tri{height:5px;background:linear-gradient(90deg,var(--saffron) 0 33.3%,#fff 33.3% 66.6%,var(--green) 66.6% 100%)}
+  .head{display:flex;align-items:center;gap:12px;padding:16px;background:linear-gradient(135deg,var(--green-d),#157a31);color:#fff;position:relative}
+  .head img{width:52px;height:52px;border-radius:50%;background:#fff;border:2px solid #fff;box-shadow:0 0 0 3px rgba(252,132,60,.9)}
+  .head .t{flex:1}
+  .head h1{margin:0;font-size:16px;font-weight:700;letter-spacing:.2px}
+  .head p{margin:2px 0 0;font-size:11px;opacity:.85}
+  .ver{font-size:11px;font-weight:700;background:var(--saffron);color:#fff;padding:3px 9px;border-radius:999px}
+  .clock{margin:12px 14px 0;padding:12px 14px;border-radius:12px;background:#fff;border-left:5px solid var(--saffron);box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;justify-content:space-between;align-items:center}
+  .clock .time{font-size:24px;font-weight:700;color:var(--green-d);font-variant-numeric:tabular-nums;letter-spacing:.5px}
+  .clock .date{font-size:12px;color:var(--muted);text-align:right}
+  .clock .date b{display:block;color:var(--ink);font-size:13px}
+  .tz{font-size:10px;font-weight:700;color:var(--saffron);margin-left:4px}
+  .body{padding:12px 14px 14px}
+  .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  h2{margin:0;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--green-d)}
+  .chip{font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:#fdeee3;color:var(--saffron)}
+  .chip.on{background:var(--green-l);color:var(--green-d)}
+  .field{position:relative;margin-bottom:8px}
+  input{width:100%;padding:9px 36px 9px 11px;border:1px solid #cfd8d2;border-radius:8px;font-size:13px;outline:none;background:#fff;color:var(--ink)}
+  input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(36,156,60,.18)}
+  .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;padding:0;background:none;border:0;cursor:pointer;font-size:15px;color:var(--muted)}
+  button.btn{width:100%;padding:10px;border:0;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:filter .15s,transform .05s}
+  button.btn:hover{filter:brightness(.93)}
+  button.btn:active{transform:scale(.99)}
+  .primary{background:linear-gradient(135deg,var(--saffron-l),var(--saffron));color:#fff}
+  .green{background:var(--green-d);color:#fff}
+  .outline{background:var(--green-l);color:var(--green-d);border:1.5px solid var(--green);margin-top:8px}
+  #msg{min-height:18px;text-align:center;font-weight:700;color:var(--green-d);font-size:12px}
+
+  details.sec{background:#fff;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);overflow:hidden}
+  details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:13px 14px;user-select:none}
+  details.sec>summary::-webkit-details-marker{display:none}
+  details.sec>summary .ico{font-size:15px}
+  details.sec>summary h2{flex:1}
+  details.sec>summary .arrow{width:9px;height:9px;border-right:2px solid var(--green-d);border-bottom:2px solid var(--green-d);transform:rotate(45deg);transition:transform .2s;margin:-3px 2px 0 0}
+  details.sec[open]>summary .arrow{transform:rotate(-135deg);margin-top:3px}
+  details.sec[open]>summary{border-bottom:1px solid #edf1ee}
+  details.sec .inner{padding:14px}
+  .footer{text-align:center;font-size:12px;color:var(--muted);padding:4px 0 14px}
+  .footer .heart{display:inline-block;color:#e0245e;animation:beat 1.2s infinite}
+  .footer a{color:var(--green-d);font-weight:700;text-decoration:none;border-bottom:1.5px solid var(--saffron)}
+  .footer a:hover{color:var(--saffron)}
+  @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+</style></head>
+<body>
+  <div class="tri"></div>
+  <div class="head">
+    <img src="icons/icon128.png" alt="VTU">
+    <div class="t"><h1>VTU Internyet Helper</h1><p>Auto sign-in &amp; internship export</p></div>
+    <span class="ver" id="ver"></span>
+  </div>
+
+  <div class="clock">
+    <div><span class="time" id="time">--:--:--</span><span class="tz">IST</span></div>
+    <div class="date"><b id="day">&nbsp;</b><span id="date">&nbsp;</span></div>
+  </div>
+
+  <div class="body">
+    <details class="sec" name="sec" id="sec-login" open>
+      <summary><span class="ico">&#128273;</span><h2>Login</h2><span class="chip" id="chip">NOT SAVED</span><span class="arrow"></span></summary>
+      <div class="inner">
+        <div class="field"><input id="email" type="email" placeholder="Email address" autocomplete="off"></div>
+        <div class="field">
+          <input id="password" type="password" placeholder="Password" autocomplete="off">
+          <button class="eye" id="eye" type="button" title="Show / hide password">&#128065;</button>
+        </div>
+        <button class="btn primary" id="save">Save &amp; auto sign-in</button>
+      </div>
+    </details>
+
+    <details class="sec" name="sec" id="sec-export">
+      <summary><span class="ico">&#128202;</span><h2>Stipend internships</h2><span class="arrow"></span></summary>
+      <div class="inner">
+        <button class="btn green" id="export">Export ALL to Excel</button>
+        <button class="btn outline" id="exportHere">Export current page only</button>
+      </div>
+    </details>
+
+    <div id="msg"></div>
+    <button class="btn outline" id="openSettings" style="margin-top:0">&#9881; Open Settings</button>
+  </div>
+  <div class="footer">Made with <span class="heart">&#10084;</span> by <a href="https://bhuvanar.vercel.app/" target="_blank" rel="noopener noreferrer">Bhuvan A R</a></div>
+  <script src="popup-shim.js"></script>
+  <script src="popup.js"></script>
+</body></html>
