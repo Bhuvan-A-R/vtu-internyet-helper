@@ -25,7 +25,7 @@ import java.net.URL;
 final class Updater {
 
     // >>> SET THIS to "your-github-username/your-repo-name" (the repo must be public) <<<
-    static final String REPO = "YOUR_GITHUB_USERNAME/YOUR_REPO";
+    static final String REPO = "Bhuvan-A-R/vtu-internyet-helper";
 
     private static final long SNOOZE_MS = 6L * 60 * 60 * 1000; // "Later" hides the prompt for 6 hours
 
