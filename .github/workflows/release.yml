@@ -76,7 +76,8 @@ jobs:
             --arg name "${{ steps.v.outputs.version }}" \
             --arg url "https://github.com/${{ github.repository }}/releases/download/v${{ steps.v.outputs.version }}/vtu-internyet-helper.apk" \
             --arg notes "$NOTES" \
-            '{versionCode:$code, versionName:$name, apkUrl:$url, notes:$notes}' > version.json
+            --argjson released "$(date +%s)" \
+            '{versionCode:$code, versionName:$name, apkUrl:$url, notes:$notes, releasedAt:$released}' > version.json
           cat version.json
 
       - name: Publish GitHub release

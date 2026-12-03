@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const B = window.AndroidPopup;
-const KEYS = ['email', 'password', 'autoSignIn', 'signInDelay', 'startPage', 'exportPrefix'];
+const KEYS = ['email', 'password', 'autoSignIn', 'signInDelay', 'startPage', 'exportPrefix', 'firstRunDone'];
+let firstRun = false;
 const say = t => { $('msg').textContent = t; setTimeout(() => { if ($('msg').textContent === t) $('msg').textContent = ''; }, 3500); };
 
 function setChip(on) {
@@ -18,6 +19,8 @@ function load() {
     $('startPage').value = s.startPage || 'home';
     $('exportPrefix').value = s.exportPrefix || '';
     setChip(!!(s.email && s.password));
+    firstRun = !s.firstRunDone && !s.email;
+    $('welcome').style.display = firstRun ? 'block' : 'none';
   });
 }
 load();
@@ -36,7 +39,9 @@ $('save').onclick = () => {
     exportPrefix: prefix
   });
   $('exportPrefix').value = prefix;
+  chrome.storage.local.set({ firstRunDone: true });
   setChip(!!(email && password));
+  if (firstRun && email && password) { firstRun = false; B.reloadSite(); return; }
   refreshPage();
   say('Settings saved \u2713');
 };
@@ -56,3 +61,5 @@ const appV = B.appVersion();
 $('ver').textContent = appV;
 $('fver').textContent = appV;
 $('checkUpdate').onclick = () => B.checkUpdate();
+
+$('skip').onclick = () => { chrome.storage.local.set({ firstRunDone: true }); B.closeSettings(); };

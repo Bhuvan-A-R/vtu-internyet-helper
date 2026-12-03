@@ -19,6 +19,7 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.util.Base64;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -96,6 +97,16 @@ public class MainActivity extends Activity {
         setContentView(page);
         web.loadUrl(startUrl());
         Updater.check(this, false);
+        if (isFirstRun()) showSettings();
+    }
+
+    private boolean isFirstRun() {
+        try {
+            JSONObject st = new JSONObject(prefs.getString("store", "{}"));
+            return !st.has("firstRunDone") && st.optString("email", "").isEmpty();
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private String startUrl() {
@@ -112,6 +123,19 @@ public class MainActivity extends Activity {
 
     /* ---------------- always-visible header ---------------- */
 
+    private ImageView iconButton(int res, String desc, View.OnClickListener l) {
+        ImageView iv = new ImageView(this);
+        iv.setImageResource(res);
+        iv.setContentDescription(desc);
+        iv.setScaleType(ImageView.ScaleType.CENTER);
+        TypedValue tv = new TypedValue();
+        if (getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true)) {
+            iv.setBackgroundResource(tv.resourceId);
+        }
+        iv.setOnClickListener(l);
+        return iv;
+    }
+
     private View buildHeader() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -119,9 +143,9 @@ public class MainActivity extends Activity {
         LinearLayout tri = new LinearLayout(this);
         int[] cols = {SAFFRON, Color.WHITE, GREEN};
         for (int c : cols) {
-            View v = new View(this);
-            v.setBackgroundColor(c);
-            tri.addView(v, new LinearLayout.LayoutParams(0, dp(4), 1f));
+            View stripe = new View(this);
+            stripe.setBackgroundColor(c);
+            tri.addView(stripe, new LinearLayout.LayoutParams(0, dp(4), 1f));
         }
         box.addView(tri, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(4)));
@@ -130,8 +154,21 @@ public class MainActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setBackgroundColor(GREEN_D);
-        row.setPadding(dp(12), dp(8), dp(4), dp(8));
+        row.setPadding(dp(6), dp(6), dp(6), dp(6));
 
+        // left: back, home, reload
+        LinearLayout left = new LinearLayout(this);
+        left.setOrientation(LinearLayout.HORIZONTAL);
+        left.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        left.addView(iconButton(R.drawable.ic_back, "Back", v -> goBackOrClose()),
+                new LinearLayout.LayoutParams(dp(44), dp(44)));
+        left.addView(iconButton(R.drawable.ic_home, "Home", v -> { closeOverlays(); web.loadUrl(HOME); }),
+                new LinearLayout.LayoutParams(dp(44), dp(44)));
+        left.addView(iconButton(R.drawable.ic_reload, "Reload", v -> { closeOverlays(); web.reload(); }),
+                new LinearLayout.LayoutParams(dp(44), dp(44)));
+        row.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        // centre: VTU logo (tap = Helper panel with the Excel export)
         ImageView logo = new ImageView(this);
         try (InputStream in = getAssets().open("icons/icon128.png")) {
             Bitmap bmp = BitmapFactory.decodeStream(in);
@@ -144,51 +181,24 @@ public class MainActivity extends Activity {
         logo.setBackground(ring);
         logo.setClipToOutline(true);
         logo.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        row.addView(logo, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        logo.setContentDescription("Helper");
+        logo.setOnClickListener(v -> showPopup());
+        row.addView(logo, new LinearLayout.LayoutParams(dp(46), dp(46)));
 
-        LinearLayout titles = new LinearLayout(this);
-        titles.setOrientation(LinearLayout.VERTICAL);
-        TextView t = new TextView(this);
-        t.setText("VTU Internyet Helper");
-        t.setTextColor(Color.WHITE);
-        t.setTextSize(16);
-        t.setTypeface(Typeface.DEFAULT_BOLD);
-        TextView sub = new TextView(this);
-        sub.setText("Auto sign-in & internship export");
-        sub.setTextColor(0xD9FFFFFF);
-        sub.setTextSize(11);
-        titles.addView(t);
-        titles.addView(sub);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        tp.setMargins(dp(10), 0, 0, 0);
-        row.addView(titles, tp);
-
-        TextView gear = new TextView(this);
-        gear.setText("\u2699");
-        gear.setTextColor(Color.WHITE);
-        gear.setTextSize(24);
-        gear.setGravity(Gravity.CENTER);
-        gear.setOnClickListener(v -> showSettings());
-        row.addView(gear, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        // right: settings
+        LinearLayout right = new LinearLayout(this);
+        right.setOrientation(LinearLayout.HORIZONTAL);
+        right.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        right.addView(iconButton(R.drawable.ic_settings, "Settings", v -> showSettings()),
+                new LinearLayout.LayoutParams(dp(44), dp(44)));
+        row.addView(right, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         box.addView(row, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return box;
     }
 
-    /* ---------------- always-visible footer ---------------- */
-
-    private TextView navItem(String label, boolean accent, View.OnClickListener l) {
-        TextView tv = new TextView(this);
-        tv.setText(label);
-        tv.setGravity(Gravity.CENTER);
-        tv.setTextSize(13);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setTextColor(accent ? SAFFRON : GREEN_D);
-        tv.setOnClickListener(l);
-        return tv;
-    }
+    /* ---------------- always-visible footer: one line ---------------- */
 
     private View buildFooter() {
         LinearLayout box = new LinearLayout(this);
@@ -200,19 +210,6 @@ public class MainActivity extends Activity {
         box.addView(line, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
 
-        LinearLayout nav = new LinearLayout(this);
-        nav.setOrientation(LinearLayout.HORIZONTAL);
-        nav.addView(navItem("\u2039 Back", false, v -> goBackOrClose()),
-                new LinearLayout.LayoutParams(0, dp(46), 1f));
-        nav.addView(navItem("Home", false, v -> { closeOverlays(); web.loadUrl(HOME); }),
-                new LinearLayout.LayoutParams(0, dp(46), 1f));
-        nav.addView(navItem("Reload", false, v -> { closeOverlays(); web.reload(); }),
-                new LinearLayout.LayoutParams(0, dp(46), 1f));
-        nav.addView(navItem("Helper", true, v -> showPopup()),
-                new LinearLayout.LayoutParams(0, dp(46), 1f));
-        box.addView(nav, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(46)));
-
         TextView credit = new TextView(this);
         SpannableString sp = new SpannableString("Made with \u2764 by Bhuvan A R");
         int h = sp.toString().indexOf('\u2764');
@@ -222,8 +219,9 @@ public class MainActivity extends Activity {
         credit.setText(sp);
         credit.setTextSize(12);
         credit.setTextColor(0xFF5F6F66);
+        credit.setSingleLine(true);
         credit.setGravity(Gravity.CENTER);
-        credit.setPadding(0, 0, 0, dp(8));
+        credit.setPadding(0, dp(9), 0, dp(9));
         credit.setOnClickListener(v -> {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(CREDIT_URL))); }
             catch (Exception ignored) { }
@@ -525,6 +523,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void checkUpdate() {
             runOnUiThread(() -> Updater.check(MainActivity.this, true));
+        }
+
+        @JavascriptInterface
+        public void reloadSite() {
+            runOnUiThread(() -> { hideSettings(); web.reload(); });
         }
 
         @JavascriptInterface
